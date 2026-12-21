@@ -46,10 +46,10 @@ function theme_readmaster_get_pre_scss($theme): string {
     $scss .= '$rm-accent: ' . $brand->get('colors.accent') . ";\n";
     $scss .= '$rm-paper: ' . $brand->get('colors.paper') . ";\n";
     $scss .= '$rm-fontroot: "' . $fontroot . "\";\n";
-    $scss .= '$font-family-sans-serif: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, '
+    $scss .= '$font-family-sans-serif: "Noto Sans KR", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, '
         . "\"Apple SD Gothic Neo\", \"Malgun Gothic\", sans-serif;\n";
-    $scss .= '$rm-font-serif: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;' . "\n";
-    $scss .= '$headings-font-family: $rm-font-serif;' . "\n";
+    $scss .= '$rm-font-serif: "Noto Sans KR", sans-serif;' . "\n";
+    $scss .= '$headings-font-family: "Noto Sans KR", sans-serif;' . "\n";
     $scss .= '$headings-font-weight: 700;' . "\n";
     return $scss;
 }
@@ -78,7 +78,9 @@ function theme_readmaster_get_main_scss_content($theme): string {
  * @return string
  */
 function theme_readmaster_get_extra_scss($theme): string {
-    $scss = 'body.pagelayout-login #page .login-layout-left { background-image: none; }' . "\n";
+    $loginbgurl = $theme->image_url('login_background', 'theme');
+    $scss = "body.pagelayout-login #page .login-layout-left { background-image: url('$loginbgurl'); background-size: cover; background-position: center; }\n";
     $scss .= 'body.pagelayout-login #page .login-layout-left::after { content: none; }' . "\n";
+    $scss .= 'body.pagelayout-login .login-layout-left-content.rm-login-panel { background-color: rgba(16, 48, 29, 0.78); backdrop-filter: blur(8px); padding: 2.25rem; border-radius: 18px; border: 1px solid rgba(243, 169, 45, 0.35); }' . "\n";
     return $scss . (string) ($theme->settings->scss ?? '');
 }
