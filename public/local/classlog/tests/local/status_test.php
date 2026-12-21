@@ -34,6 +34,13 @@ final class status_test extends \advanced_testcase {
         $this->assertSame('Late', status::label(status::LATE));
     }
 
+    public function test_every_status_has_a_distinct_key(): void {
+        $this->assertSame(
+            ['present', 'late', 'absent', 'excused'],
+            array_map([status::class, 'key'], status::ALL),
+        );
+    }
+
     public function test_unknown_status_is_rejected(): void {
         $this->expectException(\coding_exception::class);
         status::key(9);

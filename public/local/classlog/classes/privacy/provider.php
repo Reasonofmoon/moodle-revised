@@ -99,7 +99,7 @@ final class provider implements
                                             WHERE s.courseid = :courseid", $params);
         $userlist->add_from_sql('usermodified', "SELECT usermodified
                                                    FROM {local_classlog_session}
-                                                  WHERE courseid = :courseid", $params);
+                                                  WHERE courseid = :courseid AND usermodified > 0", $params);
     }
 
     /**

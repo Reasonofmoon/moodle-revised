@@ -35,6 +35,7 @@ $string['col_student'] = 'Student';
 $string['confirmdelete'] = 'Delete the class on {$a} together with its attendance and lesson log?';
 $string['counts'] = 'Present {$a->present} · Late {$a->late} · Absent {$a->absent} · Excused {$a->excused}';
 $string['datefrom'] = 'From';
+$string['daterangeinvalid'] = 'The end date must be on or after the start date.';
 $string['dateto'] = 'To';
 $string['deletesession'] = 'Delete this class';
 $string['downloadcsv'] = 'Download CSV';

@@ -35,6 +35,7 @@ $string['col_student'] = '학생';
 $string['confirmdelete'] = '{$a} 수업과 출결·수업일지를 삭제할까요?';
 $string['counts'] = '출석 {$a->present} · 지각 {$a->late} · 결석 {$a->absent} · 사유 {$a->excused}';
 $string['datefrom'] = '시작일';
+$string['daterangeinvalid'] = '종료일은 시작일과 같거나 그 이후여야 합니다.';
 $string['dateto'] = '종료일';
 $string['deletesession'] = '이 수업 삭제';
 $string['downloadcsv'] = 'CSV 다운로드';

@@ -2,22 +2,17 @@
 
 Deferred from the per-task and final reviews of `feat/classlog` (2026-10-21). None blocks daily use.
 
+Done on 2026-12-21 (before the PR to `main`): status/cleanup/note/remark/late-minute/manager tests, delete in one transaction, `coding_exception` for a missing status, From-after-To check on the report, `NOT_MAPPED` event mapping, `RISK_DATALOSS` on `manage` (version 2026122100), privacy no longer lists user 0.
+
 ## Tests to add
-- `status::key()` for all four values; `cleanup::delete_sessions([])` and multi-session delete; `manager` archetype capabilities.
-- `session_manager::get_note()` with no note; remark longer than 255 chars; late with `lateminutes` 0 or negative.
 - Report: unenrolled/suspended users who have entries still appear.
 - Privacy: `usermodified` becomes the admin id; teacher export (`sessionslastsaved`); delete in course A leaves course B.
 - Page-level access tests (spec "Testing" section) — currently checked manually only.
 - `open()` race (needs two DB connections; logic reviewed only).
 
 ## Hardening
-- `cleanup::delete_sessions()` deletes are not in a delegated transaction.
-- `save()` reads `$values['status']` without a default (notice instead of `coding_exception` on malformed input).
-- Privacy `get_users_in_context()` would list user 0 if a session had `usermodified = 0`; deletes use a long `IN` list (a subselect would scale better).
+- Privacy deletes use a long `IN` list (a subselect would scale better).
 - `session.php` loads the session before `require_login` (record-exists probe for unknown ids).
-- Report: no validation when From is after To.
-- Events: `get_objectid_mapping()` returns `false`; Moodle convention is `base::NOT_MAPPED`.
-- `local/classlog:manage` has no `RISK_DATALOSS` flag.
 - Course reset does not clear class logs.
 - `open()` race fix assumes it is never called inside an outer transaction.
 

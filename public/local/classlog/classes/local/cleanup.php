@@ -36,9 +36,11 @@ final class cleanup {
             return;
         }
         [$insql, $params] = $DB->get_in_or_equal($sessionids);
+        $transaction = $DB->start_delegated_transaction();
         $DB->delete_records_select('local_classlog_entry', "sessionid {$insql}", $params);
         $DB->delete_records_select('local_classlog_note', "sessionid {$insql}", $params);
         $DB->delete_records_select('local_classlog_session', "id {$insql}", $params);
+        $transaction->allow_commit();
     }
 
     /**

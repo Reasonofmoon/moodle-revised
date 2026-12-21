@@ -183,6 +183,45 @@ final class session_manager_test extends \advanced_testcase {
         $this->assertNull(session_manager::get_entries((int) $session->id)[$active->id]->lateminutes);
     }
 
+    public function test_save_keeps_lateminutes_only_when_positive(): void {
+        $this->resetAfterTest();
+        [$course, , $active] = $this->make_class();
+        $session = session_manager::open((int) $course->id, self::T);
+
+        foreach ([0, -5] as $minutes) {
+            session_manager::save((int) $session->id, self::T, [
+                $active->id => ['status' => status::LATE, 'lateminutes' => $minutes, 'remark' => ''],
+            ], ['progress' => '', 'homework' => '', 'memo' => '']);
+            $entry = session_manager::get_entries((int) $session->id)[$active->id];
+            $this->assertSame(status::LATE, $entry->status);
+            $this->assertNull($entry->lateminutes);
+        }
+    }
+
+    public function test_save_truncates_long_remark(): void {
+        $this->resetAfterTest();
+        [$course, , $active] = $this->make_class();
+        $session = session_manager::open((int) $course->id, self::T);
+
+        session_manager::save((int) $session->id, self::T, [
+            $active->id => ['status' => status::PRESENT, 'remark' => str_repeat('가', 300)],
+        ], ['progress' => '', 'homework' => '', 'memo' => '']);
+
+        $remark = session_manager::get_entries((int) $session->id)[$active->id]->remark;
+        $this->assertSame(255, \core_text::strlen($remark));
+    }
+
+    public function test_get_note_without_note_is_empty(): void {
+        $this->resetAfterTest();
+        [$course] = $this->make_class();
+        $session = session_manager::open((int) $course->id, self::T);
+
+        $this->assertEquals(
+            (object) ['progress' => '', 'homework' => '', 'memo' => ''],
+            session_manager::get_note((int) $session->id),
+        );
+    }
+
     public function test_save_ignores_users_not_on_the_roster(): void {
         global $DB;
         $this->resetAfterTest();
@@ -205,6 +244,23 @@ final class session_manager_test extends \advanced_testcase {
         session_manager::save((int) $session->id, self::T, [
             $active->id => ['status' => 7, 'lateminutes' => null, 'remark' => ''],
         ], ['progress' => '', 'homework' => '', 'memo' => '']);
+    }
+
+    public function test_save_rejects_missing_status(): void {
+        global $DB;
+        $this->resetAfterTest();
+        [$course, , $active] = $this->make_class();
+        $session = session_manager::open((int) $course->id, self::T);
+
+        try {
+            session_manager::save((int) $session->id, self::T, [
+                $active->id => ['lateminutes' => null, 'remark' => 'x'],
+            ], ['progress' => 'p', 'homework' => '', 'memo' => '']);
+            $this->fail('Expected a coding_exception');
+        } catch (\coding_exception $e) {
+            $this->assertStringContainsString('Missing attendance status', $e->getMessage());
+        }
+        $this->assertFalse($DB->record_exists('local_classlog_note', ['sessionid' => $session->id]));
     }
 
     public function test_save_rejects_time_of_another_session(): void {

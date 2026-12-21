@@ -37,4 +37,13 @@ class report_filter_form extends \moodleform {
         $mform->addElement('date_selector', 'dateto', get_string('dateto', 'local_classlog'));
         $mform->addElement('submit', 'show', get_string('show', 'local_classlog'));
     }
+
+    #[\Override]
+    public function validation($data, $files) {
+        $errors = parent::validation($data, $files);
+        if (!empty($data['datefrom']) && !empty($data['dateto']) && $data['datefrom'] > $data['dateto']) {
+            $errors['dateto'] = get_string('daterangeinvalid', 'local_classlog');
+        }
+        return $errors;
+    }
 }

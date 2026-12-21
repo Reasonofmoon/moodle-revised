@@ -54,7 +54,7 @@ abstract class session_base extends \core\event\base {
     #[\Override]
     public static function get_objectid_mapping() {
         // Class logs are not part of course backups.
-        return false;
+        return self::NOT_MAPPED;
     }
 
     #[\Override]

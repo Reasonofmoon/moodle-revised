@@ -34,9 +34,10 @@ final class access_test extends \advanced_testcase {
         $editing = $generator->create_and_enrol($course, 'editingteacher');
         $assistant = $generator->create_and_enrol($course, 'teacher');
         $student = $generator->create_and_enrol($course, 'student');
+        $manager = $generator->create_and_enrol($course, 'manager');
         $context = \context_course::instance($course->id);
 
-        foreach ([$editing, $assistant] as $teacher) {
+        foreach ([$editing, $assistant, $manager] as $teacher) {
             $this->assertTrue(has_capability('local/classlog:view', $context, $teacher));
             $this->assertTrue(has_capability('local/classlog:manage', $context, $teacher));
             $this->assertFalse(has_capability('local/classlog:attend', $context, $teacher));

@@ -208,7 +208,7 @@ final class session_manager {
      * @param int $sessiontime
      * @param array $entries [userid => ['status' => int, 'lateminutes' => ?int, 'remark' => string]]
      * @param array $note ['progress' => string, 'homework' => string, 'memo' => string]
-     * @throws \coding_exception for an unknown status
+     * @throws \coding_exception for a missing or unknown status
      * @throws \moodle_exception when another session of the course has this time
      */
     public static function save(int $sessionid, int $sessiontime, array $entries, array $note): void {
@@ -219,7 +219,10 @@ final class session_manager {
             throw new \moodle_exception('sessionexists', 'local_classlog');
         }
         // Validate everything before writing anything.
-        foreach ($entries as $values) {
+        foreach ($entries as $userid => $values) {
+            if (!isset($values['status'])) {
+                throw new \coding_exception("Missing attendance status for user {$userid}");
+            }
             status::key((int) $values['status']);
         }
 
